@@ -1,5 +1,6 @@
 package com.example.mobileshop
 
+import Product
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -14,51 +15,59 @@ class ProductAdapter(
     private val items: List<Product>
 ) : RecyclerView.Adapter<ProductAdapter.VH>() {
 
-    inner class VH(view: View) : RecyclerView.ViewHolder(view) {
-        val img: ImageView = view.findViewById(R.id.img)
-        val name: TextView = view.findViewById(R.id.name)
-        val desc: TextView = view.findViewById(R.id.desc)
-        val price: TextView = view.findViewById(R.id.price)
-        val rate: RatingBar = view.findViewById(R.id.rate)
-        val btnLocation: ImageButton = view.findViewById(R.id.btnLocation)
-        val btnCart: Button = view.findViewById(R.id.btnCart)
+    class VH(v: View) : RecyclerView.ViewHolder(v) {
+        val img: ImageView = v.findViewById(R.id.img)
+        val name: TextView = v.findViewById(R.id.name)
+        val desc: TextView = v.findViewById(R.id.desc)
+        val price: TextView = v.findViewById(R.id.price)
+        val rate: RatingBar = v.findViewById(R.id.rate)
+        val btnLocation: ImageButton = v.findViewById(R.id.btnLocation)
+        val btnCart: Button = v.findViewById(R.id.btnCart)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_product_card, parent, false)
-        return VH(v)
+        return VH(LayoutInflater.from(parent.context).inflate(R.layout.item_product_card, parent, false))
     }
 
     override fun onBindViewHolder(h: VH, position: Int) {
         val p = items[position]
-        h.img.setImageResource(p.imageResId)
+        h.img.setImageResource(android.R.drawable.ic_menu_gallery)
         h.name.text = p.name
         h.desc.text = p.desc
         h.price.text = "$ ${"%.2f".format(p.price)}"
         h.rate.rating = p.rate
 
-        // الموقع → خرائط (شرط بالمشروح)
+        // الموقع
         h.btnLocation.setOnClickListener {
-            val uri = Uri.parse("geo:0,0?q=${Uri.encode(p.location)}")
-            val mapIntent = Intent(Intent.ACTION_VIEW, uri).apply {
-                setPackage("com.google.android.apps.maps")
-            }
-            try {
-                context.startActivity(mapIntent)
-            } catch (_: Exception) {
-                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+            if (p.location.isNotEmpty()) {
+                val uri = Uri.parse("geo:0,0?q=${Uri.encode(p.location)}")
+                val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+                    setPackage("com.google.android.apps.maps")
+                }
+                try {
+                    context.startActivity(intent)
+                } catch (e: Exception) {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                }
             }
         }
 
-        // فتح تفاصيل المنتج
-        h.itemView.setOnClickListener {
-            context.startActivity(Intent(context, ProductDetailsActivity::class.java))
-        }
-
-        // زر السلة: بدون سلوك مؤقت الآن (نضيفه بعد الربط)
+        // زر الشراء
         h.btnCart.setOnClickListener {
-            // لاحقًا: إضافة للسلة بعد الربط
+            val intent = Intent(context, ShowPathActivity::class.java)
+            intent.putExtra("productLocation", p.location)
+            context.startActivity(intent)
+        }
+
+        // فتح التفاصيل
+        h.itemView.setOnClickListener {
+            val intent = Intent(context, ProductDetailsActivity::class.java)
+            intent.putExtra("productName", p.name)
+            intent.putExtra("productDesc", p.desc)
+            intent.putExtra("productPrice", p.price)
+            intent.putExtra("productRate", p.rate)
+            intent.putExtra("productLocation", p.location)
+            context.startActivity(intent)
         }
     }
 

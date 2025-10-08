@@ -1,10 +1,10 @@
-package com.example.mobileshop
 
 data class Product(
-    val name: String,
-    val desc: String,
-    val price: Double,
-    val rate: Float,
-    val location: String,
-    val imageResId: Int // مؤقّتًا من drawable. لاحقًا بنحوّلها لِـ imageUrl من Firebase Storage
+    var id: String = "",
+    val name: String = "",
+    val desc: String = "",
+    val price: Double = 0.0,
+    val rate: Float = 0.0f,
+    val location: String = "",
+    val categoryId: String = ""
 )

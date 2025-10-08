@@ -1,7 +1,10 @@
+
 package com.example.mobileshop
 
 import android.os.Bundle
 import android.widget.Button
+import android.widget.EditText
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
 class AddCategoryActivity : AppCompatActivity() {
@@ -9,7 +12,13 @@ class AddCategoryActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_category)
 
-        findViewById<Button>(R.id.btnSaveCategory).setOnClickListener { finish() }
+        findViewById<Button>(R.id.btnSaveCategory).setOnClickListener {
+            val name = findViewById<EditText>(R.id.etCategoryName).text.toString()
+            if (name.isNotEmpty()) {
+                FirebaseHelper().addCategory(Category("", name)) { if(it) { Toast.makeText(this,"تم",Toast.LENGTH_SHORT).show(); finish() } }
+            }
+        }
+
         findViewById<Button>(R.id.btnCancelCategory).setOnClickListener { finish() }
     }
 }
